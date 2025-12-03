@@ -1,0 +1,12 @@
+flask
+numpy
+pandas
+scikit-learn
+nltk
+pyinstaller
+# Optional for future use
+# pillow
+# pytesseract
+# transformers
+textblob
+joblib

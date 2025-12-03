@@ -1,0 +1,31 @@
+
+================================================================================
+NATIONGUARD NLP THREAT DETECTION SYSTEM
+COMPREHENSIVE PERFORMANCE EVALUATION REPORT
+================================================================================
+
+GENERATED OUTPUTS:
+------------------
+1. metrics.txt                     - Complete performance metrics
+2. classification_report.txt       - Detailed classification report
+3. confusion_matrix.png/pdf        - Confusion matrix heatmap
+4. roc_curve.png/pdf              - ROC curve with AUC score
+5. precision_recall_curve.png/pdf  - Precision-Recall curve
+6. metrics_comparison.png/pdf      - Bar chart of all metrics
+7. class_distribution.png/pdf      - Dataset class distribution
+8. threshold_analysis.png/pdf      - Performance vs threshold analysis
+
+All files are saved in the 'performance_metrics' directory.
+
+USAGE FOR RESEARCH PAPER:
+-------------------------
+- Include confusion_matrix.png for classification visualization
+- Include roc_curve.png for model discrimination capability
+- Include precision_recall_curve.png for imbalanced dataset analysis
+- Include metrics_comparison.png for overall performance overview
+- Copy metrics from metrics.txt for results table
+- Use classification_report.txt for detailed per-class analysis
+
+================================================================================
+EVALUATION COMPLETE!
+================================================================================

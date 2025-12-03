@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+
+        <!-- Hero Section -->
+        <div class="text-center mb-5 hero-section">
+            <h1 class="display-4 text-uppercase fw-bold text-glow">National Threat & Terror Instruction Analyzer</h1>
+            <p class="lead text-muted">
+                Advanced NLP Intelligence System with Intent Classification & Multi-Interpretation Analysis
+                <br>
+                <span class="text-warning small">WARNING: This is a prototype for defensive research purposes
+                    only.</span>
+            </p>
+        </div>
+
+        <!-- Input Card -->
+        <div class="card cyber-card mb-4">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="input_text" class="form-label text-uppercase fw-bold text-cyan">Input Text / Chat
+                            Log / Intel</label>
+                        <textarea class="form-control cyber-textarea" id="input_text" name="input_text" rows="8"
+                            placeholder="Paste text here for analysis...">{{ input_text }}</textarea>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-cyber btn-lg text-uppercase fw-bold">
+                            <span class="scan-icon">⌖</span> Analyze Threat
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        {% if result %}
+        <div class="card cyber-card result-card" id="result-section">
+            <div class="card-header bg-transparent border-bottom-0">
+                <h4 class="text-uppercase mb-0 text-white">Analysis Report</h4>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center mb-4">
+                    <div class="col-md-6">
+                        <h5 class="text-cyan text-uppercase small">Threat Level</h5>
+                        <h2 class="mb-0">
+                            {% if result.level == "CRITICAL THREAT" %}
+                            <span class="badge bg-danger text-white glow-danger blink-anim">☠ {{ result.level }}</span>
+                            {% elif result.level == "High Threat" %}
+                            <span class="badge bg-danger text-white glow-danger">{{ result.level }}</span>
+                            {% elif result.level == "Suspicious" %}
+                            <span class="badge bg-warning text-dark glow-warning">{{ result.level }}</span>
+                            {% else %}
+                            <span class="badge bg-success text-white glow-success">{{ result.level }}</span>
+                            {% endif %}
+                        </h2>
+                    </div>
+                    <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                        <h5 class="text-cyan text-uppercase small">Threat Score</h5>
+                        <div
+                            class="display-4 fw-bold font-monospace 
+                            {% if result.score >= 80 %}text-danger{% elif result.score >= 50 %}text-danger{% elif result.score >= 20 %}text-warning{% else %}text-success{% endif %}">
+                            {{ result.score }}/100
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Score Bar -->
+                <div class="progress cyber-progress mb-4" style="height: 6px;">
+                    <div class="progress-bar 
+                        {% if result.score >= 80 %}bg-danger{% elif result.score >= 50 %}bg-danger{% elif result.score >= 20 %}bg-warning{% else %}bg-success{% endif %}"
+                        role="progressbar" style="width: {{ result.score }}%;" aria-valuenow="{{ result.score }}"
+                        aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+
+                <!-- INTENT CLASSIFICATION -->
+                <div class="mb-4 p-3 border border-warning bg-dark bg-opacity-50 rounded">
+                    <h6 class="text-uppercase text-warning mb-3">🎯 Intent Classification</h6>
+                    <div class="d-flex align-items-center">
+                        <span class="badge 
+                            {% if result.intent.classification == 'literal' %}bg-danger
+                            {% elif result.intent.classification == 'veiled' %}bg-warning text-dark
+                            {% elif result.intent.classification == 'metaphorical' %}bg-success
+                            {% else %}bg-secondary{% endif %} 
+                            me-2 text-uppercase font-monospace px-3 py-2">
+                            {{ result.intent.classification }}
+                        </span>
+                        <span class="text-white">Confidence: <strong class="text-cyan">{{ result.intent.confidence
+                                }}%</strong></span>
+                    </div>
+                </div>
+
+                <!-- MULTIPLE INTERPRETATIONS -->
+                {% if result.interpretations %}
+                <div class="mb-4 p-3 border border-info bg-dark bg-opacity-50 rounded">
+                    <h6 class="text-uppercase text-info mb-3">🔍 Possible Interpretations</h6>
+                    {% for interp in result.interpretations %}
+                    <div class="mb-2 pb-2 {% if not loop.last %}border-bottom border-secondary{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-secondary font-monospace">{{ interp.type }}</span>
+                            <span class="text-cyan small">{{ interp.confidence }}% confidence</span>
+                        </div>
+                        <p class="text-white-50 small mb-0 font-monospace">{{ interp.explanation }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- N-GRAM PATTERNS -->
+                {% if result.ngrams %}
+                <div class="mb-4 p-3 border border-danger bg-dark bg-opacity-50 rounded">
+                    <h6 class="text-uppercase text-danger mb-3">⚡ Threat Patterns (N-Grams)</h6>
+                    {% for ng in result.ngrams %}
+                    <div class="mb-2">
+                        <span class="badge 
+                            {% if ng.risk == 'critical' %}bg-danger
+                            {% else %}bg-warning text-dark{% endif %} 
+                            me-2">{{ ng.type }}</span>
+                        <span class="text-white font-monospace">{{ ng.pattern }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- REASONING ENGINE -->
+                {% if result.reasoning %}
+                <div class="mb-4 p-3 border border-success bg-dark bg-opacity-50 rounded">
+                    <h6 class="text-uppercase text-success mb-3">🧩 Analysis Reasoning</h6>
+                    <ol class="mb-0 text-white font-monospace small">
+                        {% for step in result.reasoning %}
+                        <li class="mb-1">{{ step }}</li>
+                        {% endfor %}
+                    </ol>
+                </div>
+                {% endif %}
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-uppercase text-cyan mb-2">System Assessment</h6>
+                        <p class="card-text font-monospace text-white">{{ result.explanation }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-uppercase text-cyan mb-2">AI / ML Profile</h6>
+                        <ul class="list-unstyled font-monospace small">
+                            <li><span class="text-cyan">AI Confidence:</span> <span class="text-white">{{
+                                    result.ml_confidence }}</span></li>
+                            <li><span class="text-cyan">Sentiment:</span> <span class="text-white">{{
+                                    result.sentiment.polarity }}</span> <span class="text-white-50">(-1 to 1)</span>
+                            </li>
+                            <li><span class="text-cyan">Subjectivity:</span> <span class="text-white">{{
+                                    result.sentiment.subjectivity }}</span> <span class="text-white-50">(0 to 1)</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                {% if result.decoded_intel %}
+                <div class="mb-4 p-3 border border-danger bg-dark bg-opacity-50 rounded">
+                    <h6 class="text-uppercase text-danger mb-3">⚠️ Decoded Signal Intelligence</h6>
+                    {% for item in result.decoded_intel %}
+                    <div class="mb-2">
+                        {% if item.type == 'morse' %}
+                        <span class="badge bg-warning text-dark me-2">MORSE</span>
+                        {% elif item.type == 'context' %}
+                        <span class="badge bg-primary text-white me-2">CONTEXT</span>
+                        {% else %}
+                        <span class="badge bg-info text-dark me-2">CODE</span>
+                        {% endif %}
+                        <span class="text-white-50 font-monospace">"{{ item.phrase }}"</span>
+                        <span class="text-danger fw-bold mx-2">➞</span>
+                        <span class="text-white font-monospace">{{ item.meaning }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- DEEP NLP SECTION -->
+                <div class="mb-4 p-3 border border-info bg-dark bg-opacity-50 rounded">
+                    <h6 class="text-uppercase text-info mb-3">🧠 Deep Linguistic Analysis (NLP)</h6>
+                    <div class="row font-monospace small">
+                        <div class="col-md-4">
+                            <strong class="text-cyan d-block mb-2">Actions (Verbs)</strong>
+                            {% if result.linguistics.verbs %}
+                            {% for verb in result.linguistics.verbs %}
+                            <span class="badge bg-secondary text-white me-1 mb-1">{{ verb }}</span>
+                            {% endfor %}
+                            {% else %}
+                            <span class="text-white-50">None detected</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <strong class="text-cyan d-block mb-2">Entities (Nouns)</strong>
+                            {% if result.linguistics.nouns %}
+                            {% for noun in result.linguistics.nouns %}
+                            <span class="badge bg-secondary text-white me-1 mb-1">{{ noun }}</span>
+                            {% endfor %}
+                            {% else %}
+                            <span class="text-white-50">None detected</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <strong class="text-cyan d-block mb-2">Key Topics (Noun Phrases)</strong>
+                            {% if result.linguistics.noun_phrases %}
+                            {% for np in result.linguistics.noun_phrases %}
+                            <span class="badge bg-info text-dark me-1 mb-1">{{ np }}</span>
+                            {% endfor %}
+                            {% else %}
+                            <span class="text-white-50">None detected</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="text-uppercase text-cyan mb-2">Detected Keywords</h6>
+                    {% if result.keywords %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for keyword in result.keywords %}
+                        <span class="badge border border-cyan text-cyan bg-transparent font-monospace">{{ keyword
+                            }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <span class="text-white-50 font-monospace small">None detected.</span>
+                    {% endif %}
+                </div>
+
+                <!-- Feedback Loop -->
+                <div class="border-top border-secondary pt-3 mt-3">
+                    <h6 class="text-uppercase text-cyan small mb-3">🤖 AI Feedback Loop (Train the System)</h6>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-sm btn-outline-success font-monospace" onclick="sendFeedback('safe')">
+                            ✓ Mark as Safe
+                        </button>
+                        <button class="btn btn-sm btn-outline-warning font-monospace"
+                            onclick="sendFeedback('suspicious')">
+                            ⚡ Mark as Suspicious
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger font-monospace" onclick="sendFeedback('threat')">
+                            ⚠ Mark as Threat
+                        </button>
+                    </div>
+                    <div id="feedback-msg" class="mt-2 small font-monospace text-cyan"></div>
+                </div>
+
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+    function sendFeedback(label) {
+        const text = document.getElementById('input_text').value;
+        const msgDiv = document.getElementById('feedback-msg');
+
+        fetch('/feedback', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ text: text, label: label }),
+        })
+            .then(response => response.json())
+            .then(data => {
+                msgDiv.innerText = data.message;
+                setTimeout(() => { msgDiv.innerText = ''; }, 3000);
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                msgDiv.innerText = "Error sending feedback.";
+            });
+    }
+</script>
+{% endblock %}
